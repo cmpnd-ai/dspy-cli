@@ -1,0 +1,11 @@
+{
+  "targets": {
+    "discord-mod": {
+      "on": "cmpnd/recruiting",
+      "name": "discord-mod",
+      "branch": "discord-mod-cmpnd-box",
+      "root": "examples/discord-mod",
+      "private": true
+    }
+  }
+}

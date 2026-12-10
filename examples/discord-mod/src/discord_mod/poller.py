@@ -65,7 +65,14 @@ async def run() -> None:
     os.environ.setdefault("PROCESSED_MESSAGES_PATH", str(data_dir / "processed_messages.json"))
 
     gateway = JobPostingGateway()
-    gateway.setup()
+    while True:
+        # Keep serving the status page while a setting is missing, so the error shows there.
+        try:
+            gateway.setup()
+            break
+        except RuntimeError as e:
+            status["last_error"] = str(e)
+            await asyncio.sleep(60)
     status["dry_run"] = gateway.dry_run
     client = cmpnd.Client()
 
