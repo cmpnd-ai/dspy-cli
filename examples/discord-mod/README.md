@@ -100,18 +100,14 @@ The `ClassifyJobPosting` module uses a `CronGateway` with `schedule = "*/5 * * *
 3. Take the appropriate moderation action
 
 
-## Deployment:
-fly volumes create processed_data --size 1
-fly scale count 1
-fly deploy --ha=false
+## Deployment
 
-fly secrets set \
-  DISCORD_BOT_TOKEN="<Your token>" \
-  DISCORD_CHANNEL_IDS="<>" \
-  DISCORD_JOBS_CHANNEL_ID="<>" \
-  DISCORD_AUDIT_CHANNEL_ID="<Channel Id to send notifications to>" \
-  OPENAI_API_KEY="<Your openai key>" \
-  DRY_RUN="false"
+The live bot for the DSPy server runs in two places:
+
+- **Cmpnd** hosts the classifier, `program.py`, as the program `discord-mod`. Cmpnd traces every call, so optimizations can use them.
+  Deploy a new version with `cmpnd deploy program.py discord-mod --provider <provider>`, then promote it with `cmpnd programs tag discord-mod main <deployment id>`.
+- **An Amp Box** runs `discord_mod.poller` (`.amp/box.yaml`). Every 5 minutes it fetches new messages through `JobPostingGateway`, runs `discord-mod` on Cmpnd for each one, and lets the gateway move, flag, or delete it. It keeps processed message IDs in the deployment's data directory.
+  Redeploy with `amp boxes deploy` from this folder. The deployment needs these secrets: `CMPND_API_KEY` (with permission to run deployments), `DISCORD_BOT_TOKEN`, `DISCORD_CHANNEL_IDS`, `DISCORD_JOBS_CHANNEL_ID`, `DISCORD_AUDIT_CHANNEL_ID`, and `DRY_RUN`.
 
 
 ## How It Works
