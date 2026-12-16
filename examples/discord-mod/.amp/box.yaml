@@ -1,7 +1,7 @@
 # The Discord poller on an Amp Box. Classification runs on Cmpnd (program.py).
 build: >-
   uv pip install --quiet --target site-packages --python-version 3.12
-  --python-platform x86_64-manylinux_2_28 cmpnd==0.156.0 dspy-cli==0.1.13 httpx
+  --python-platform x86_64-manylinux_2_28 cmpnd==0.179.0 dspy-cli==0.1.13 httpx
   && cp -r src/discord_mod site-packages/
 source: false
 artifacts: [site-packages]
